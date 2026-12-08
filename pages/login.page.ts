@@ -6,6 +6,8 @@ export class LoginPage {
     readonly password_field: Locator;
     readonly login_button: Locator;
     readonly forgotPassword_link: Locator;
+    readonly error_message: Locator;
+    readonly field_error_messages: Locator;
     readonly pageLoaded_div: string;
 
     constructor(page: Page) {
@@ -14,6 +16,8 @@ export class LoginPage {
         this.password_field = page.locator('input[name="password"]');
         this.login_button = page.locator('button[type="submit"]');
         this.forgotPassword_link = page.locator('div[class="orangehrm-login-forgot"]');
+        this.error_message = page.locator('.oxd-alert-content-text');
+        this.field_error_messages = page.locator('.oxd-input-field-error-message');
         this.pageLoaded_div = '*[class="orangehrm-login-slot"]';
     }
 

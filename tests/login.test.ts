@@ -3,6 +3,8 @@ import { LoginPage } from '../pages/login.page'
 import { DashboardPage } from '../pages/dashboard.page'
 
 import env from '../resources/env.json'
+import invalidLoginData from '../resources/invalid-login.json'
+import missingLoginData from '../resources/missing-login.json'
 
 test('valid login', async ({ page }) => {
     const loginPage = new LoginPage(page);
@@ -13,3 +15,23 @@ test('valid login', async ({ page }) => {
     await loginPage.Login(env.username, env.password);
     await expect(dashboardPage.dashboard_header).toBeVisible();
 });
+
+for (const data of invalidLoginData) {
+    test(`invalid login - ${data.case}`, async ({ page }) => {
+        const loginPage = new LoginPage(page);
+
+        await loginPage.GoTo(env.url);
+        await loginPage.Login(data.username, data.password);
+        await expect(loginPage.error_message).toHaveText(data.expectedError);
+    });
+}
+
+for (const data of missingLoginData) {
+    test(`missing login - ${data.case}`, async ({ page }) => {
+        const loginPage = new LoginPage(page);
+
+        await loginPage.GoTo(env.url);
+        await loginPage.Login(data.username, data.password);
+        await expect(loginPage.field_error_messages).toHaveCount(data.expectedNumberOfErrors);
+    });
+}

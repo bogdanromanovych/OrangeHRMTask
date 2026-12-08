@@ -1,0 +1,20 @@
+[
+  {
+    "case": "invalid username",
+    "username": "WrongUser",
+    "password": "admin123",
+    "expectedError": "Invalid credentials"
+  },
+  {
+    "case": "invalid password",
+    "username": "Admin",
+    "password": "wrongPassword",
+    "expectedError": "Invalid credentials"
+  },
+  {
+    "case": "invalid username and password",
+    "username": "WrongUser",
+    "password": "wrongPassword",
+    "expectedError": "Invalid credentials"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "case": "no username and password",
+    "username": "",
+    "password": "",
+    "expectedNumberOfErrors": 2
+  },
+  {
+    "case": "no username",
+    "username": "",
+    "password": "admin123",
+    "expectedNumberOfErrors": 1
+  },
+  {
+    "case": "no password",
+    "username": "Admin",
+    "password": "",
+    "expectedNumberOfErrors": 1
+  }
+]
