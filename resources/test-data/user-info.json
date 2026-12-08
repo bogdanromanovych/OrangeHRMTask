@@ -1,0 +1,8 @@
+{
+  "username": "user",
+  "password": "Test@1234",
+  "employeeName": "Bohdan Doe",
+  "initialRole": "ESS",
+  "initialStatus": "Enabled",
+  "updatedStatus": "Disabled"
+}

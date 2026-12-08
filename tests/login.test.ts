@@ -4,8 +4,8 @@ import { DashboardPage } from '../pages/dashboard.page'
 import { ForgotPage } from '../pages/forgot.page'
 
 import env from '../resources/env.json'
-import invalidLoginData from '../resources/invalid-login.json'
-import missingLoginData from '../resources/missing-login.json'
+import invalidLoginData from '../resources/test-data/invalid-login.json'
+import missingLoginData from '../resources/test-data/missing-login.json'
 
 test('valid login', async ({ page }) => {
     const loginPage = new LoginPage(page);

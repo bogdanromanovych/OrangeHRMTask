@@ -1,8 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
 
-// @ts-ignore
-// @ts-ignore
-// @ts-ignore
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
@@ -11,10 +8,13 @@ export default defineConfig({
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
+  // @ts-ignore
   forbidOnly: !!process.env.CI,
   /* Retry on CI only */
+  // @ts-ignore
   retries: process.env.CI ? 2 : 0,
   /* Opt out of parallel tests on CI. */
+  // @ts-ignore
   workers: process.env.CI ? 1 : undefined,
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: 'html',
@@ -27,8 +27,22 @@ export default defineConfig({
   /* Configure projects for major browsers */
   projects: [
     {
+      name: 'setup',
+      testMatch: /.*\.setup\.ts/,
+    },
+    {
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
-    }
+      testMatch: /login\.test\.ts/,
+    },
+    {
+      name: 'chromium-authenticated',
+      use: {
+        ...devices['Desktop Chrome'],
+        storageState: 'playwright/.auth/user.json',
+      },
+      dependencies: ['setup'],
+      testIgnore: [/.*\.setup\.ts/, /login\.test\.ts/],
+    },
   ],
 });
