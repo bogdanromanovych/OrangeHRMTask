@@ -9,10 +9,10 @@ export class LoginPage {
 
     constructor(page: Page) {
         this.page = page;
-        this.username_field = page.getByRole('textbox', {name: 'username'});
-        this.password_field = page.getByRole('textbox', {name: 'password'});
-        this.login_buton = page.getByText('Login');
-        this.forgotPassword_link = page.getByText('Forgot your password?');
+        this.username_field = page.locator('input[name="username"]');
+        this.password_field = page.locator('input[name="password"]');
+        this.login_buton = page.locator('button[type="submit"]');
+        this.forgotPassword_link = page.locator('div[class="orangehrm-login-forgot"]');
     }
 
     async goto() {

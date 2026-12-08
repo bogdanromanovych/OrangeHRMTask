@@ -7,7 +7,10 @@ test('valid login', async ({ page }) => {
     const loginPage = new LoginPage(page);
     const dashboardPage = new DashboardPage(page);
 
-    await loginPage.goto()
+    await loginPage.goto();
+    await loginPage.page.waitForLoadState();
     await loginPage.Login(credentials.username, credentials.password);
-    expect('TestUser user').toEqual(dashboardPage.GetUsername())
+
+    await dashboardPage.page.waitForLoadState();
+    await expect(dashboardPage.dashboard_img).toBeVisible();
 });
