@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/login.page'
 import { DashboardPage } from '../pages/dashboard.page'
+import { ForgotPage } from '../pages/forgot.page'
 
 import env from '../resources/env.json'
 import invalidLoginData from '../resources/invalid-login.json'
@@ -35,3 +36,27 @@ for (const data of missingLoginData) {
         await expect(loginPage.field_error_messages).toHaveCount(data.expectedNumberOfErrors);
     });
 }
+
+test('forgot password behavior', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    const forgotpage = new ForgotPage(page);
+
+    await loginPage.GoTo(env.url)
+
+    await loginPage.PressForgotPassword();
+    await forgotpage.EnterUsername(env.username);
+    await forgotpage.PressConfirm()
+    await expect(forgotpage.message_txt).toBeVisible();
+});
+
+test('forgot password return behaivor', async ({ page }) => {
+    const loginPage = new LoginPage(page);
+    const forgotpage = new ForgotPage(page);
+
+    await loginPage.GoTo(env.url)
+
+    await loginPage.PressForgotPassword();
+    await forgotpage.EnterUsername(env.username);
+    await forgotpage.PressCancel()
+    await expect(loginPage.username_field).toBeVisible();
+});

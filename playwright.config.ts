@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// @ts-ignore
+// @ts-ignore
+// @ts-ignore
 /**
  * See https://playwright.dev/docs/test-configuration.
  */
