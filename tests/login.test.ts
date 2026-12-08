@@ -1,16 +1,15 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/login.page'
 import { DashboardPage } from '../pages/dashboard.page'
-import credentials from '../resources/credentials.json'
+
+import env from '../resources/env.json'
 
 test('valid login', async ({ page }) => {
     const loginPage = new LoginPage(page);
     const dashboardPage = new DashboardPage(page);
 
-    await loginPage.goto();
-    await loginPage.page.waitForLoadState();
-    await loginPage.Login(credentials.username, credentials.password);
+    await loginPage.GoTo(env.url)
 
-    await dashboardPage.page.waitForLoadState();
-    await expect(dashboardPage.dashboard_img).toBeVisible();
+    await loginPage.Login(env.username, env.password);
+    await expect(dashboardPage.dashboard_header).toBeVisible();
 });

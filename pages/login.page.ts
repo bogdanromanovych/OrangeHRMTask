@@ -1,22 +1,25 @@
-import { type Locator, type Page } from '@playwright/test';
+import { Locator, type Page } from '@playwright/test';
 
 export class LoginPage {
     readonly page: Page;
     readonly username_field: Locator;
     readonly password_field: Locator;
-    readonly login_buton: Locator;
+    readonly login_button: Locator;
     readonly forgotPassword_link: Locator;
+    readonly pageLoaded_div: string;
 
     constructor(page: Page) {
         this.page = page;
         this.username_field = page.locator('input[name="username"]');
         this.password_field = page.locator('input[name="password"]');
-        this.login_buton = page.locator('button[type="submit"]');
+        this.login_button = page.locator('button[type="submit"]');
         this.forgotPassword_link = page.locator('div[class="orangehrm-login-forgot"]');
+        this.pageLoaded_div = '*[class="orangehrm-login-slot"]';
     }
 
-    async goto() {
-        await this.page.goto('https://opensource-demo.orangehrmlive.com/');
+    async GoTo(url: string): Promise<void> {
+        await this.page.goto(url);
+        await this.page.waitForSelector(this.pageLoaded_div);
     }
 
     async EnterUsername(username: string) {
@@ -24,20 +27,23 @@ export class LoginPage {
     }
 
     async EnterPassword(password: string) {
+        await this.password_field.waitFor({ state: 'attached' });
         await this.password_field.fill(password);
     }
 
     async PressLogin() {
-        await this.login_buton.click();
+        await this.login_button.waitFor({ state: 'attached' });
+        await this.login_button.click();
     }
 
     async PressForgotPassword() {
+        await this.forgotPassword_link.waitFor({ state: 'attached' });
         await this.forgotPassword_link.click();
     }
 
     async Login(username: string, password: string) {
-        this.EnterUsername(username);
-        this.EnterPassword(password);
-        this.PressLogin();
+        await this.EnterUsername(username);
+        await this.EnterPassword(password);
+        await this.PressLogin();
     }
 }
