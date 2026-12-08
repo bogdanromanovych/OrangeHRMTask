@@ -45,6 +45,10 @@ export class AddUserPage {
 
     async EnterEmployeeName(name: string) {
         await this.employee_name_field.fill(name);
+        await this.page.locator('.oxd-autocomplete-dropdown .oxd-autocomplete-option')
+            .filter({ hasNotText: 'Searching' })
+            .first()
+            .click();
     }
 
     async SelectStatus(status: string) {

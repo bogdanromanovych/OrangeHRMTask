@@ -19,7 +19,7 @@ test('add, edit and delete user', async ({ page }) => {
     await adminPage.PressAddUserButton();
 
     await addUserPage.SelectUserRole(userInfo.initialRole);
-    await addUserPage.EnterEmployeeName(userInfo.employeeName);
+    await addUserPage.EnterEmployeeName(userInfo.employeeHint);
     await addUserPage.SelectStatus(userInfo.initialStatus);
     await addUserPage.EnterUsername(username);
     await addUserPage.EnterPassword(userInfo.password);
