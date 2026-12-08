@@ -1,8 +1,9 @@
 {
   "username": "user",
   "password": "Test@1234",
-  "employeeHint": "Ranga",
-  "employeeName": "Ranga Akunuri",
+  "firstName": "Bohdan",
+  "middleName": "QA",
+  "lastName": "Tester",
   "initialRole": "ESS",
   "initialStatus": "Enabled",
   "updatedStatus": "Disabled"

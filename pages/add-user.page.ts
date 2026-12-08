@@ -18,12 +18,10 @@ export class AddUserPage {
         this.user_role_dropdown = page.locator('.oxd-input-group')
             .filter({ has: page.locator('.oxd-label', { hasText: /^User Role$/ }) })
             .locator('.oxd-select-text');
-        this.employee_name_field = page.locator('.oxd-input-group')
-            .filter({ has: page.locator('.oxd-label', { hasText: /^Employee Name$/ }) })
-            .locator('input');
         this.status_dropdown = page.locator('.oxd-input-group')
             .filter({ has: page.locator('.oxd-label', { hasText: /^Status$/ }) })
             .locator('.oxd-select-text');
+        this.employee_name_field = page.locator('input[placeholder="Type for hints..."]');
         this.username_field = page.locator('.oxd-input-group')
             .filter({ has: page.locator('.oxd-label', { hasText: /^Username$/ }) })
             .locator('input');
@@ -47,6 +45,7 @@ export class AddUserPage {
         await this.employee_name_field.fill(name);
         await this.page.locator('.oxd-autocomplete-dropdown .oxd-autocomplete-option')
             .filter({ hasNotText: 'Searching' })
+            .filter({ hasNotText: 'No Records Found' })
             .first()
             .click();
     }

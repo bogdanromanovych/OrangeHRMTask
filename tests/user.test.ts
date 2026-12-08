@@ -2,16 +2,35 @@ import { test, expect } from '@playwright/test';
 import { DashboardPage } from '../pages/dashboard.page'
 import { AdminPage } from '../pages/admin.page'
 import { AddUserPage } from '../pages/add-user.page'
+import { PIMPage } from '../pages/pim.page'
+import { AddEmployeePage } from '../pages/add-employee.page'
 import env from '../resources/env.json'
 import userInfo from '../resources/test-data/user-info.json'
 
 test('add, edit and delete user', async ({ page }) => {
+    test.setTimeout(90_000);
+
     const dashboardPage = new DashboardPage(page);
     const adminPage = new AdminPage(page);
     const addUserPage = new AddUserPage(page);
-    const username = `${userInfo.username}${Date.now()}`;
+    const pimPage = new PIMPage(page);
+    const addEmployeePage = new AddEmployeePage(page);
+
+    const suffix = Date.now();
+    const username = `${userInfo.username}${suffix}`;
+    const firstName = `${userInfo.firstName}${suffix}`;
+    const employeeListName = `${firstName} ${userInfo.lastName}`;
 
     await page.goto(env.url);
+
+    await dashboardPage.OpenMenuItem('PIM');
+    await pimPage.PressAddEmployee();
+    await addEmployeePage.EnterFirstName(firstName);
+    await addEmployeePage.EnterMiddleName(userInfo.middleName);
+    await addEmployeePage.EnterLastName(userInfo.lastName);
+    await addEmployeePage.PressSaveButton();
+    await expect(pimPage.toast).toContainText('Successfully Saved');
+
     await dashboardPage.OpenMenuItem('Admin');
     await adminPage.OpenTabItem('User Management');
     await adminPage.OpenDropDownItem('User');
@@ -19,7 +38,7 @@ test('add, edit and delete user', async ({ page }) => {
     await adminPage.PressAddUserButton();
 
     await addUserPage.SelectUserRole(userInfo.initialRole);
-    await addUserPage.EnterEmployeeName(userInfo.employeeHint);
+    await addUserPage.EnterEmployeeName(firstName);
     await addUserPage.SelectStatus(userInfo.initialStatus);
     await addUserPage.EnterUsername(username);
     await addUserPage.EnterPassword(userInfo.password);
@@ -32,7 +51,7 @@ test('add, edit and delete user', async ({ page }) => {
     const createdRow = adminPage.userRow(username);
     await expect(createdRow).toBeVisible();
     await expect(createdRow).toContainText(userInfo.initialRole);
-    await expect(createdRow).toContainText(userInfo.employeeName);
+    await expect(createdRow).toContainText(employeeListName);
     await expect(createdRow).toContainText(userInfo.initialStatus);
 
     await adminPage.EditUser(username);
