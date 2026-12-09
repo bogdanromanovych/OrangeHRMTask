@@ -18,6 +18,7 @@ export class RecruitmentPage {
     readonly add_job_title_dropdown: Locator;
     readonly hiring_manager_field: Locator;
     readonly save_button: Locator;
+    readonly confirm_delete_button: Locator;
     readonly toast: Locator;
 
     constructor(page: Page) {
@@ -52,6 +53,7 @@ export class RecruitmentPage {
             .filter({ has: page.locator('.oxd-label', { hasText: /^Hiring Manager$/ }) })
             .locator('input');
         this.save_button = page.getByRole('button', { name: 'Save' });
+        this.confirm_delete_button = page.getByRole('button', { name: 'Yes, Delete' });
         this.toast = page.locator('.oxd-toast');
     }
 
@@ -123,5 +125,10 @@ export class RecruitmentPage {
 
     async PressSave() {
         await this.save_button.click();
+    }
+
+    async DeleteVacancy(vacancyName: string) {
+        await this.vacancyRow(vacancyName).locator('.bi-trash').click();
+        await this.confirm_delete_button.click();
     }
 }

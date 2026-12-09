@@ -4,12 +4,39 @@ import { RecruitmentPage } from '../pages/recruitment.page'
 import env from '../resources/env.json'
 import vacancySearch from '../resources/test-data/vacancy-search.json'
 
+let vacancyName: string | undefined;
+let vacancyCreated = false;
+
+test.afterEach(async ({ page }) => {
+    if (!vacancyCreated || !vacancyName) {
+        return;
+    }
+
+    const dashboardPage = new DashboardPage(page);
+    const recruitmentPage = new RecruitmentPage(page);
+
+    await page.goto(env.url);
+    await dashboardPage.OpenMenuItem('Recruitment');
+    await recruitmentPage.OpenTabItem('Vacancies');
+    await expect(recruitmentPage.header_txt).toBeVisible();
+
+    await recruitmentPage.PressReset();
+    await recruitmentPage.SelectVacancy(vacancyName);
+    await recruitmentPage.PressSearch();
+    await recruitmentPage.DeleteVacancy(vacancyName);
+    await expect(recruitmentPage.vacancyRow(vacancyName)).toHaveCount(0);
+
+    vacancyCreated = false;
+    vacancyName = undefined;
+});
+
 test('search vacancies by filters', async ({ page }) => {
     test.setTimeout(90_000);
 
     const dashboardPage = new DashboardPage(page);
     const recruitmentPage = new RecruitmentPage(page);
-    const vacancyName = `${vacancySearch.vacancyPrefix}_${Date.now()}`;
+    vacancyName = `${vacancySearch.vacancyPrefix}_${Date.now()}`;
+    vacancyCreated = false;
 
     await page.goto(env.url);
     await dashboardPage.OpenMenuItem('Recruitment');
@@ -22,6 +49,7 @@ test('search vacancies by filters', async ({ page }) => {
     await recruitmentPage.EnterHiringManager(vacancySearch.hiringManagerHint);
     await recruitmentPage.PressSave();
     await expect(page.getByRole('heading', { name: 'Edit Vacancy' })).toBeVisible({ timeout: 15_000 });
+    vacancyCreated = true;
 
     await recruitmentPage.OpenTabItem('Vacancies');
     await expect(recruitmentPage.header_txt).toBeVisible();
@@ -37,4 +65,3 @@ test('search vacancies by filters', async ({ page }) => {
     await expect(resultRows.first()).toContainText(jobTitle);
     await expect(resultRows.first()).toContainText(vacancySearch.status);
 });
-
