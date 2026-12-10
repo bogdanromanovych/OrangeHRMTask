@@ -128,26 +128,15 @@ OrangeHRMTask/
 
 ## Assumptions, limitations, or suggestions for improvement
 
-### Assumptions
-
-- The system under test is the public OrangeHRM demo, accessed with Admin credentials from `resources/env.json`.
-- Covered scenarios are smoke / core-regression flows (login, dashboard charts, user CRUD, attachments, vacancy search), not exhaustive product coverage.
+# Limitations
 - Without formal acceptance criteria, tests follow observable demo behavior and common HRM expectations for those flows.
-- Timestamp-based unique names are enough to reduce collisions when multiple runs share the same demo instance.
-
-### Limitations
-
-- The shared demo environment is unstable by nature: other users and parallel runs can create, edit, or delete the same data.
-- There is no dedicated test environment or isolated test account, so suite stability depends on current demo state.
+- Shared demo environment is unstable (can be affected by other users, parallel runs, there are no dedicated accounts/environments); timestamp-based unique names reduce collisions for now, but are not enough for long-term stability.
 - Setup and teardown for several flows are still UI-driven, which increases runtime and flakiness risk.
-- The suite runs on Chromium only.
 - Chart checks rely on widget metadata (title, legend, canvas drawing). They do not do full visual/pixel comparison.
-- API helpers use OrangeHRM’s session-based `/api/v2` endpoints; that contract may change and is not a guaranteed public API.
-
-### Suggestions for improvement
-
+- API helpers use OrangeHRM’s session-based /api/v2 endpoints; that contract may change and is not a guaranteed public API.
+# Suggestions for improvement
 - Extend API usage beyond the subunit chart flow so employee, user, and vacancy prerequisites are created and cleaned up via API, while UI stays focused on assertions.
 - Move runs to a dedicated OrangeHRM environment with a dedicated automation account.
-- Add `workflow_dispatch` pipelines that can run selected suites on demand.
+- Add workflow_dispatch pipelines that can run selected suites on demand.
 - Publish Playwright HTML reports to GitHub Pages (or keep richer report history via artifacts) for easier failure triage over time.
 - Broaden browser coverage when a stable environment is available.
