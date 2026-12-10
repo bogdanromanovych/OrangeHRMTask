@@ -17,8 +17,8 @@ jobs:
       run: npm ci
     - name: Create env.json from GitHub variables
       env:
-        ORANGEHRM_USERNAME: ${{ vars.ORANGEHRM_USERNAME }}
-        ORANGEHRM_PASSWORD: ${{ vars.ORANGEHRM_PASSWORD }}
+        ORANGEHRM_USERNAME: ${{ secrets.ORANGEHRM_USERNAME }}
+        ORANGEHRM_PASSWORD: ${{ secrets.ORANGEHRM_PASSWORD }}
         ORANGEHRM_URL: ${{ vars.ORANGEHRM_URL }}
       run: |
         node -e "const fs=require('fs'); fs.writeFileSync('resources/env.json', JSON.stringify({ username: process.env.ORANGEHRM_USERNAME, password: process.env.ORANGEHRM_PASSWORD, url: process.env.ORANGEHRM_URL }, null, 2) + '\n')"

@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { DashboardPage } from '../pages/dashboard.page'
 import { RecruitmentPage } from '../pages/recruitment.page'
-import env from '../resources/env'
+import env from '../resources/env.json'
 import vacancySearch from '../resources/test-data/vacancy-search.json'
 import { ELEMENT_TIMEOUT, TEST_TIMEOUT } from '../resources/timeouts'
 

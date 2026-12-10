@@ -43,7 +43,7 @@ Tests use the Page Object Model, external JSON test data, and a shared authentic
 
 4. Configure environment settings in `resources/env.json`.
 
-   Create the file if it does not already exist. Tests load `resources/env.json` when present; otherwise they fall back to `resources/env.github.json`.
+   Create the file if it does not already exist. All tests use `resources/env.json`.
 
    Fill these keys with your target OrangeHRM instance values:
 
@@ -111,9 +111,7 @@ OrangeHRMTask/
 ├── tests/                  # Playwright test specs and auth setup
 │   └── auth.setup.ts       # One-time login; writes storage state
 ├── resources/
-│   ├── env.ts              # Loads env.json, or env.github.json as fallback
-│   ├── env.json            # Local environment config (optional if fallback is used)
-│   ├── env.github.json     # Fallback / shared environment config
+│   ├── env.json            # Base URL and credentials (gitignored; create locally / in CI)
 │   └── test-data/          # JSON fixtures and upload files
 ├── playwright/
 │   └── .auth/              # Saved authenticated browser state

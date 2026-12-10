@@ -2,7 +2,7 @@ import { test as setup, expect } from '@playwright/test';
 import path from 'node:path';
 import { LoginPage } from '../pages/login.page';
 import { DashboardPage } from '../pages/dashboard.page';
-import env from '../resources/env';
+import env from '../resources/env.json';
 
 const authFile = path.resolve(process.cwd(), 'playwright/.auth/user.json');
 
