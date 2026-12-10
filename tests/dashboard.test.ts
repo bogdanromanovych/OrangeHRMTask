@@ -97,10 +97,19 @@ test('check employee distribution by sub unit chart', async ({ page }) => {
 
     const afterInfo = await dashboardPage.GetSubUnitDistributionChartInfo();
     const afterLabels = afterInfo.legend.map((item) => item.label);
+    const distributionAfter = await api.getSubunitDistribution();
+    const isShownOnChart = distributionAfter.data.some(
+        (item) => item.subunit.id === targetSubunit!.id,
+    );
 
     expect(afterInfo.title).toBe('Employee Distribution by Sub Unit');
-    expect(afterLabels).toContain(targetSubunit!.name);
-    expect(afterLabels).not.toEqual(beforeLabels);
+    if (isShownOnChart) {
+        expect(afterLabels).toContain(targetSubunit!.name);
+        expect(afterLabels).not.toEqual(beforeLabels);
+    } else {
+        expect(afterLabels).not.toContain(targetSubunit!.name);
+        expect(distributionAfter.meta.otherEmployeeCount).toBeGreaterThan(0);
+    }
     expect(afterInfo.chart.clientWidth).toBeGreaterThan(0);
     expect(afterInfo.chart.clientHeight).toBeGreaterThan(0);
     expect(afterInfo.chart.hasDrawing).toBe(true);
