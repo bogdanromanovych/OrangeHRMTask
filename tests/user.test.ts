@@ -12,11 +12,34 @@ let addUserPage: AddUserPage;
 let adminPage: AdminPage;
 let pimPage: PIMPage;
 let addEmployeePage: AddEmployeePage;
+let dashboardPage: DashboardPage;
 
 let firstName: string | undefined;
 let employeeListName: string | undefined;
+let username: string | undefined;
 let employeeCreated = false;
-let dashboardPage: DashboardPage;
+let userCreated = false;
+
+async function openUserManagement() {
+    await dashboardPage.OpenMenuItem('Admin');
+    await adminPage.OpenTabItem('User Management');
+    await adminPage.OpenDropDownItem('User');
+    await expect(adminPage.header_txt).toBeVisible();
+}
+
+async function createUser(name: string) {
+    await adminPage.PressAddUserButton();
+    await addUserPage.SelectUserRole(userInfo.initialRole);
+    await addUserPage.EnterEmployeeName(firstName!);
+    await addUserPage.SelectStatus(userInfo.initialStatus);
+    await addUserPage.EnterUsername(name);
+    await addUserPage.EnterPassword(userInfo.password);
+    await addUserPage.EnterConfirmPassword(userInfo.password);
+    await addUserPage.PressSave();
+    await expect(adminPage.toast).toContainText('Successfully Saved');
+    await expect(adminPage.header_txt).toBeVisible();
+    userCreated = true;
+}
 
 test.beforeEach(async ({ page }) => {
     test.setTimeout(TEST_TIMEOUT);
@@ -30,7 +53,9 @@ test.beforeEach(async ({ page }) => {
     const employeeId = String(Date.now()).slice(-10);
     firstName = `${userInfo.firstName}${employeeId}`;
     employeeListName = `${firstName} ${userInfo.lastName}`;
+    username = `${userInfo.username}${employeeId}`;
     employeeCreated = false;
+    userCreated = false;
 
     await page.goto(env.url);
     await dashboardPage.OpenMenuItem('PIM');
@@ -44,53 +69,63 @@ test.beforeEach(async ({ page }) => {
     employeeCreated = true;
 });
 
-test('add, edit and delete user', async ({ page }) => {
-    const username = `${userInfo.username}${Date.now()}`;
+test('add user', async () => {
+    await openUserManagement();
+    await createUser(username!);
 
-    await dashboardPage.OpenMenuItem('Admin');
-    await adminPage.OpenTabItem('User Management');
-    await adminPage.OpenDropDownItem('User');
-    await expect(adminPage.header_txt).toBeVisible();
-    await adminPage.PressAddUserButton();
-
-    await addUserPage.SelectUserRole(userInfo.initialRole);
-    await addUserPage.EnterEmployeeName(firstName!);
-    await addUserPage.SelectStatus(userInfo.initialStatus);
-    await addUserPage.EnterUsername(username);
-    await addUserPage.EnterPassword(userInfo.password);
-    await addUserPage.EnterConfirmPassword(userInfo.password);
-    await addUserPage.PressSave();
-    await expect(adminPage.toast).toContainText('Successfully Saved');
-    await expect(adminPage.header_txt).toBeVisible();
-
-    await adminPage.SearchByUsername(username);
-    const createdRow = adminPage.userRow(username);
+    await adminPage.SearchByUsername(username!);
+    const createdRow = adminPage.userRow(username!);
     await expect(createdRow).toBeVisible();
     await expect(createdRow).toContainText(userInfo.initialRole);
     await expect(createdRow).toContainText(employeeListName!);
     await expect(createdRow).toContainText(userInfo.initialStatus);
+});
 
-    await adminPage.EditUser(username);
+test('edit user', async () => {
+    await openUserManagement();
+    await createUser(username!);
+
+    await adminPage.SearchByUsername(username!);
+    await adminPage.EditUser(username!);
     await addUserPage.SelectStatus(userInfo.updatedStatus);
     await addUserPage.PressSave();
     await expect(adminPage.toast).toContainText('Successfully Updated');
 
-    await adminPage.SearchByUsername(username);
-    const updatedRow = adminPage.userRow(username);
+    await adminPage.SearchByUsername(username!);
+    const updatedRow = adminPage.userRow(username!);
     await expect(updatedRow).toBeVisible();
     await expect(updatedRow).toContainText(userInfo.updatedStatus);
+});
 
-    await adminPage.DeleteUser(username);
+test('delete user', async () => {
+    await openUserManagement();
+    await createUser(username!);
+
+    await adminPage.SearchByUsername(username!);
+    await adminPage.DeleteUser(username!);
     await expect(adminPage.toast).toContainText('Successfully Deleted');
 
-    await adminPage.SearchByUsername(username);
-    await expect(adminPage.userRow(username)).toHaveCount(0);
+    await adminPage.SearchByUsername(username!);
+    await expect(adminPage.userRow(username!)).toHaveCount(0);
+    userCreated = false;
 });
 
 test.afterEach(async ({ page }) => {
+    if (userCreated && username) {
+        await page.goto(env.url);
+        await openUserManagement();
+        await adminPage.SearchByUsername(username);
+        if (await adminPage.userRow(username).count() > 0) {
+            await adminPage.DeleteUser(username);
+            await expect(adminPage.toast).toContainText('Successfully Deleted');
+        }
+        userCreated = false;
+    }
+
     if (!employeeCreated || !firstName) {
         return;
     }
+
     await page.goto(env.url);
     await dashboardPage.OpenMenuItem('PIM');
     await pimPage.OpenTabItem('Employee List');
@@ -102,4 +137,5 @@ test.afterEach(async ({ page }) => {
     employeeCreated = false;
     firstName = undefined;
     employeeListName = undefined;
+    username = undefined;
 });
