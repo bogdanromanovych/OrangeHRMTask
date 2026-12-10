@@ -27,8 +27,8 @@ test.beforeEach(async ({ page }) => {
     adminPage = new AdminPage(page);
     addUserPage = new AddUserPage(page);
 
-    const suffix = Date.now();
-    firstName = `${userInfo.firstName}${suffix}`;
+    const employeeId = String(Date.now()).slice(-10);
+    firstName = `${userInfo.firstName}${employeeId}`;
     employeeListName = `${firstName} ${userInfo.lastName}`;
     employeeCreated = false;
 
@@ -38,7 +38,7 @@ test.beforeEach(async ({ page }) => {
     await addEmployeePage.EnterFirstName(firstName);
     await addEmployeePage.EnterMiddleName(userInfo.middleName);
     await addEmployeePage.EnterLastName(userInfo.lastName);
-    await addEmployeePage.EnterEmployeeId(String(suffix));
+    await addEmployeePage.EnterEmployeeId(employeeId);
     await addEmployeePage.PressSaveButton();
     await expect(pimPage.toast).toContainText('Successfully Saved');
     employeeCreated = true;
