@@ -128,9 +128,26 @@ OrangeHRMTask/
 
 ## Assumptions, limitations, or suggestions for improvement
 
-- Lack of Acceptance criteria hinders the speed at which test cases could be written and automated.
-- In the future it would be good to expend API usage to other tests to shorten time spent on creation and deletion of a prerequisites for the tests. And gather test information in faster ways.
-- Create a separate environment for testing and additional account for testing so test will be more stable and less affected by other tests that could be run at the same time
-- Look into issue with 'path' and 'fs' showing error inside the project while working normally
-- Add additional pipelines that could be manually launched with options to change features that would be tests in said run
-- Add GitHub pages integration into the pipeline so report is upload there and u could have a more visual and useful history for the test runs
+### Assumptions
+
+- The system under test is the public OrangeHRM demo, accessed with Admin credentials from `resources/env.json`.
+- Covered scenarios are smoke / core-regression flows (login, dashboard charts, user CRUD, attachments, vacancy search), not exhaustive product coverage.
+- Without formal acceptance criteria, tests follow observable demo behavior and common HRM expectations for those flows.
+- Timestamp-based unique names are enough to reduce collisions when multiple runs share the same demo instance.
+
+### Limitations
+
+- The shared demo environment is unstable by nature: other users and parallel runs can create, edit, or delete the same data.
+- There is no dedicated test environment or isolated test account, so suite stability depends on current demo state.
+- Setup and teardown for several flows are still UI-driven, which increases runtime and flakiness risk.
+- The suite runs on Chromium only.
+- Chart checks rely on widget metadata (title, legend, canvas drawing). They do not do full visual/pixel comparison.
+- API helpers use OrangeHRM’s session-based `/api/v2` endpoints; that contract may change and is not a guaranteed public API.
+
+### Suggestions for improvement
+
+- Extend API usage beyond the subunit chart flow so employee, user, and vacancy prerequisites are created and cleaned up via API, while UI stays focused on assertions.
+- Move runs to a dedicated OrangeHRM environment with a dedicated automation account.
+- Add `workflow_dispatch` pipelines that can run selected suites on demand.
+- Publish Playwright HTML reports to GitHub Pages (or keep richer report history via artifacts) for easier failure triage over time.
+- Broaden browser coverage when a stable environment is available.
