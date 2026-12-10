@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { startOfWeek, endOfWeek, format, addWeeks, subWeeks } from 'date-fns';
 import { DashboardPage } from '../pages/dashboard.page'
+import { OrangeHrmApi, type JobDetailsUpdate } from '../api/orangehrm.api'
 import env from '../resources/env.json'
 import {TEST_TIMEOUT} from "../resources/timeouts";
 
@@ -11,6 +12,20 @@ function weekRangeLabel(date: Date): string {
     const end = endOfWeek(date, weekStartsOnMonday);
     return `${format(start, 'MMM dd')} - ${format(end, 'MMM dd')}`;
 }
+
+let api: OrangeHrmApi | undefined;
+let updatedEmpNumber: number | undefined;
+let restoreJobDetails: JobDetailsUpdate | undefined;
+
+test.afterEach(async () => {
+    if (!api || updatedEmpNumber == null || !restoreJobDetails) {
+        return;
+    }
+
+    await api.updateEmployeeJobDetails(updatedEmpNumber, restoreJobDetails);
+    updatedEmpNumber = undefined;
+    restoreJobDetails = undefined;
+});
 
 test('check time at work chart', async ({ page }) => {
     test.setTimeout(TEST_TIMEOUT);
@@ -45,24 +60,53 @@ test('check time at work chart', async ({ page }) => {
 });
 
 test('check employee distribution by sub unit chart', async ({ page }) => {
+    test.setTimeout(TEST_TIMEOUT);
+
     const dashboardPage = new DashboardPage(page);
+    api = new OrangeHrmApi(page.context().request);
 
     await page.goto(env.url);
     await dashboardPage.OpenMenuItem('Dashboard');
 
-    const info = await dashboardPage.GetSubUnitDistributionChartInfo();
+    const beforeInfo = await dashboardPage.GetSubUnitDistributionChartInfo();
+    expect(beforeInfo.title).toBe('Employee Distribution by Sub Unit');
+    expect(beforeInfo.legend.length).toBeGreaterThan(0);
+    expect(beforeInfo.chart.hasDrawing).toBe(true);
 
-    expect(info.title).toBe('Employee Distribution by Sub Unit');
-    expect(info.legend.length).toBeGreaterThan(0);
+    const beforeLabels = beforeInfo.legend.map((item) => item.label);
+    expect(new Set(beforeLabels).size).toBe(beforeLabels.length);
 
-    const labels = info.legend.map((item) => item.label);
-    for (const item of info.legend) {
+    const distributionBefore = await api.getSubunitDistribution();
+    const usedSubunitIds = new Set(distributionBefore.data.map((item) => item.subunit.id));
+    const employee = await api.findEmployeeWithoutSubunit();
+    const jobDetails = await api.getEmployeeJobDetails(employee.empNumber);
+    const subunits = await api.getSubunits();
+    const targetSubunit = subunits.find((subunit) => subunit.level > 0 && !usedSubunitIds.has(subunit.id));
+    expect(targetSubunit, 'Expected a subunit that is not present on the chart').toBeTruthy();
+
+    restoreJobDetails = api.jobDetailsToUpdate(jobDetails, jobDetails.subunit?.id ?? null);
+    updatedEmpNumber = employee.empNumber;
+
+    await api.updateEmployeeJobDetails(
+        employee.empNumber,
+        api.jobDetailsToUpdate(jobDetails, targetSubunit!.id),
+    );
+
+    await page.reload();
+    await dashboardPage.OpenMenuItem('Dashboard');
+
+    const afterInfo = await dashboardPage.GetSubUnitDistributionChartInfo();
+    const afterLabels = afterInfo.legend.map((item) => item.label);
+
+    expect(afterInfo.title).toBe('Employee Distribution by Sub Unit');
+    expect(afterLabels).toContain(targetSubunit!.name);
+    expect(afterLabels).not.toEqual(beforeLabels);
+    expect(afterInfo.chart.clientWidth).toBeGreaterThan(0);
+    expect(afterInfo.chart.clientHeight).toBeGreaterThan(0);
+    expect(afterInfo.chart.hasDrawing).toBe(true);
+
+    for (const item of afterInfo.legend) {
         expect(item.label.length).toBeGreaterThan(0);
         expect(item.color).toMatch(/^rgb\(/);
     }
-    expect(new Set(labels).size).toBe(labels.length);
-
-    expect(info.chart.clientWidth).toBeGreaterThan(0);
-    expect(info.chart.clientHeight).toBeGreaterThan(0);
-    expect(info.chart.hasDrawing).toBe(true);
 });
