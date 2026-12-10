@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { startOfWeek, endOfWeek, format, addWeeks, subWeeks } from 'date-fns';
 import { DashboardPage } from '../pages/dashboard.page'
-import env from '../resources/env.json'
+import env from '../resources/env'
 import {TEST_TIMEOUT} from "../resources/timeouts";
 
 const weekStartsOnMonday = { weekStartsOn: 1 as const };

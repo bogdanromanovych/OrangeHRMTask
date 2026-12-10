@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DashboardPage } from '../pages/dashboard.page'
 import { MyInfoPage } from '../pages/my-info.page'
-import env from '../resources/env.json'
+import env from '../resources/env'
 import attachmentInfo from '../resources/test-data/attachment-info.json'
 import {TEST_TIMEOUT} from "../resources/timeouts";
 

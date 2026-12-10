@@ -4,7 +4,7 @@ import { AdminPage } from '../pages/admin.page'
 import { AddUserPage } from '../pages/add-user.page'
 import { PIMPage } from '../pages/pim.page'
 import { AddEmployeePage } from '../pages/add-employee.page'
-import env from '../resources/env.json'
+import env from '../resources/env'
 import userInfo from '../resources/test-data/user-info.json'
 import { TEST_TIMEOUT } from '../resources/timeouts'
 

@@ -41,15 +41,29 @@ Tests use the Page Object Model, external JSON test data, and a shared authentic
    npx playwright install
    ```
 
-4. Confirm environment settings in `resources/env.json` (base URL and demo credentials). Default values target the public OrangeHRM demo:
+4. Configure environment settings in `resources/env.json`.
+
+   Create the file if it does not already exist. Tests load `resources/env.json` when present; otherwise they fall back to `resources/env.github.json`.
+
+   Fill these keys with your target OrangeHRM instance values:
+
+   | Key | Description |
+   |---|---|
+   | `url` | Base URL of the OrangeHRM instance under test |
+   | `username` | Login username used by auth setup and login tests |
+   | `password` | Login password for that user |
+
+   Example shape (replace the placeholders with your own values):
 
    ```json
    {
-     "username": "Admin",
-     "password": "admin123",
-     "url": "https://opensource-demo.orangehrmlive.com/"
+     "url": "<your-orangehrm-url>",
+     "username": "<your-username>",
+     "password": "<your-password>"
    }
    ```
+
+   For GitHub Actions, set repository variables `ORANGEHRM_URL`, `ORANGEHRM_USERNAME`, and `ORANGEHRM_PASSWORD`. The workflow writes `resources/env.json` from those variables before running tests.
 
 ## How to run the tests
 
@@ -97,7 +111,9 @@ OrangeHRMTask/
 ├── tests/                  # Playwright test specs and auth setup
 │   └── auth.setup.ts       # One-time login; writes storage state
 ├── resources/
-│   ├── env.json            # Base URL and credentials
+│   ├── env.ts              # Loads env.json, or env.github.json as fallback
+│   ├── env.json            # Local environment config (optional if fallback is used)
+│   ├── env.github.json     # Fallback / shared environment config
 │   └── test-data/          # JSON fixtures and upload files
 ├── playwright/
 │   └── .auth/              # Saved authenticated browser state
@@ -119,4 +135,4 @@ OrangeHRMTask/
 - Create a separate environment for testing and additional account for testing so test will be more stable and less affected by other tests that could be run at the same time
 - Look into issue with 'path' and 'fs' showing error inside the project while working normally
 - Add additional pipelines that could be manually launched with options to change features that would be tests in said run
-- Add GitHub pages integration into the pipeline so report is upload there and u could have a more visual and usefull history for the test runs
+- Add GitHub pages integration into the pipeline so report is upload there and u could have a more visual and useful history for the test runs
