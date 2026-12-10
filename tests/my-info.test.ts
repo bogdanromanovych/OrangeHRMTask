@@ -1,7 +1,5 @@
 import { test, expect } from '@playwright/test';
-//@ts-ignore
 import fs from 'node:fs';
-//@ts-ignore
 import path from 'node:path';
 import { DashboardPage } from '../pages/dashboard.page'
 import { MyInfoPage } from '../pages/my-info.page'
@@ -15,7 +13,6 @@ test('add and check attachment', async ({ page }) => {
     const dashboardPage = new DashboardPage(page);
     const myInfoPage = new MyInfoPage(page);
     const description = `${attachmentInfo.description} ${Date.now()}`;
-    //@ts-ignore
     const sourcePath = path.resolve(process.cwd(), 'resources/test-data', attachmentInfo.fileName);
     const sourceContent = fs.readFileSync(sourcePath);
 

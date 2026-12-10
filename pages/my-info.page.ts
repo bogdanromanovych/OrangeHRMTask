@@ -1,5 +1,4 @@
 import { type Locator, type Page, type Download } from '@playwright/test';
-//@ts-ignore
 import path from 'node:path';
 
 export class MyInfoPage {
@@ -39,7 +38,6 @@ export class MyInfoPage {
     }
 
     async UploadFileFromTestData(fileName: string) {
-        //@ts-ignore
         const filePath = path.resolve(process.cwd(), 'resources/test-data', fileName);
         await this.uploadFile_button.setInputFiles(filePath);
     }
