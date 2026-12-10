@@ -1,4 +1,5 @@
 import { type Locator, type Page } from '@playwright/test';
+import { ELEMENT_TIMEOUT } from '../resources/timeouts';
 
 export class RecruitmentPage {
     readonly page: Page;
@@ -119,7 +120,7 @@ export class RecruitmentPage {
             .filter({ hasNotText: 'Searching' })
             .filter({ hasNotText: 'No Records Found' })
             .first();
-        await option.waitFor({ state: 'visible', timeout: 15_000 });
+        await option.waitFor({ state: 'visible', timeout: ELEMENT_TIMEOUT });
         await option.click();
     }
 

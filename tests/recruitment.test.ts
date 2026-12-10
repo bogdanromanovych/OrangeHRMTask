@@ -3,6 +3,7 @@ import { DashboardPage } from '../pages/dashboard.page'
 import { RecruitmentPage } from '../pages/recruitment.page'
 import env from '../resources/env.json'
 import vacancySearch from '../resources/test-data/vacancy-search.json'
+import { ELEMENT_TIMEOUT, TEST_TIMEOUT } from '../resources/timeouts'
 
 let vacancyName: string | undefined;
 let vacancyCreated = false;
@@ -31,7 +32,7 @@ test.afterEach(async ({ page }) => {
 });
 
 test('search vacancies by filters', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(TEST_TIMEOUT);
 
     const dashboardPage = new DashboardPage(page);
     const recruitmentPage = new RecruitmentPage(page);
@@ -48,7 +49,7 @@ test('search vacancies by filters', async ({ page }) => {
     const jobTitle = await recruitmentPage.SelectFirstAvailableJobTitle();
     await recruitmentPage.EnterHiringManager(vacancySearch.hiringManagerHint);
     await recruitmentPage.PressSave();
-    await expect(page.getByRole('heading', { name: 'Edit Vacancy' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByRole('heading', { name: 'Edit Vacancy' })).toBeVisible({ timeout: ELEMENT_TIMEOUT });
     vacancyCreated = true;
 
     await recruitmentPage.OpenTabItem('Vacancies');

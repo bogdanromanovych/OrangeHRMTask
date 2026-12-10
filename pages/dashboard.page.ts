@@ -1,4 +1,5 @@
 import {type Locator, type Page} from '@playwright/test';
+import { ELEMENT_TIMEOUT } from '../resources/timeouts';
 
 export class DashboardPage {
     readonly page: Page;
@@ -57,7 +58,7 @@ export class DashboardPage {
         await widget.scrollIntoViewIfNeeded();
 
         const legendItems = widget.locator('.oxd-chart-legend li');
-        await legendItems.first().waitFor({ state: 'visible', timeout: 15_000 });
+        await legendItems.first().waitFor({ state: 'visible', timeout: ELEMENT_TIMEOUT });
         const count = await legendItems.count();
         const legend = [];
         for (let i = 0; i < count; i++) {

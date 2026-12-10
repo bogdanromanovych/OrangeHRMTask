@@ -6,9 +6,10 @@ import { PIMPage } from '../pages/pim.page'
 import { AddEmployeePage } from '../pages/add-employee.page'
 import env from '../resources/env.json'
 import userInfo from '../resources/test-data/user-info.json'
+import { TEST_TIMEOUT } from '../resources/timeouts'
 
 test('add, edit and delete user', async ({ page }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(TEST_TIMEOUT);
 
     const dashboardPage = new DashboardPage(page);
     const adminPage = new AdminPage(page);

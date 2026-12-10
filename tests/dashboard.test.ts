@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { startOfWeek, endOfWeek, format, addWeeks, subWeeks } from 'date-fns';
 import { DashboardPage } from '../pages/dashboard.page'
 import env from '../resources/env.json'
+import {TEST_TIMEOUT} from "../resources/timeouts";
 
 const weekStartsOnMonday = { weekStartsOn: 1 as const };
 
@@ -12,6 +13,8 @@ function weekRangeLabel(date: Date): string {
 }
 
 test('check time at work chart', async ({ page }) => {
+    test.setTimeout(TEST_TIMEOUT);
+
     const dashboardPage = new DashboardPage(page);
 
     await page.goto(env.url);

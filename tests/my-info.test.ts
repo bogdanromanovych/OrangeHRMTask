@@ -7,8 +7,11 @@ import { DashboardPage } from '../pages/dashboard.page'
 import { MyInfoPage } from '../pages/my-info.page'
 import env from '../resources/env.json'
 import attachmentInfo from '../resources/test-data/attachment-info.json'
+import {TEST_TIMEOUT} from "../resources/timeouts";
 
 test('add and check attachment', async ({ page }) => {
+    test.setTimeout(TEST_TIMEOUT);
+
     const dashboardPage = new DashboardPage(page);
     const myInfoPage = new MyInfoPage(page);
     const description = `${attachmentInfo.description} ${Date.now()}`;
