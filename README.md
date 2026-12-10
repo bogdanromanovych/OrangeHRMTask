@@ -129,7 +129,7 @@ OrangeHRMTask/
 ## Assumptions, limitations, or suggestions for improvement
 
 - Lack of Acceptance criteria hinders the speed at which test cases could be written and automated.
-- In the future it would be good to get access to API to shorten time spent on creation and deletion of a prerequisites for the tests.
+- In the future it would be good to expend API usage to other tests to shorten time spent on creation and deletion of a prerequisites for the tests. And gather test information in faster ways.
 - Create a separate environment for testing and additional account for testing so test will be more stable and less affected by other tests that could be run at the same time
 - Look into issue with 'path' and 'fs' showing error inside the project while working normally
 - Add additional pipelines that could be manually launched with options to change features that would be tests in said run
