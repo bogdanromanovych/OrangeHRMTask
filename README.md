@@ -135,8 +135,8 @@ OrangeHRMTask/
 - Chart checks rely on widget metadata (title, legend, canvas drawing). They do not do full visual/pixel comparison.
 - API helpers use OrangeHRM’s session-based /api/v2 endpoints; that contract may change and is not a guaranteed public API.
 ### Suggestions for improvement
-- Extend API usage beyond the subunit chart flow so employee, user, and vacancy prerequisites are created and cleaned up via API, while UI stays focused on assertions.
+- Extend API usage beyond the sub unit chart flow so employee, user, and vacancy prerequisites are created and cleaned up via API, while UI stays focused on assertions.
 - Move runs to a dedicated OrangeHRM environment with a dedicated automation account.
-- Add workflow_dispatch pipelines that can run selected suites on demand.
+- Add workflow dispatch pipelines that can run selected suites on demand.
 - Publish Playwright HTML reports to GitHub Pages (or keep richer report history via artifacts) for easier failure triage over time.
 - Broaden browser coverage when a stable environment is available.
