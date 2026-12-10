@@ -128,13 +128,13 @@ OrangeHRMTask/
 
 ## Assumptions, limitations, or suggestions for improvement
 
-# Limitations
+### Limitations
 - Without formal acceptance criteria, tests follow observable demo behavior and common HRM expectations for those flows.
 - Shared demo environment is unstable (can be affected by other users, parallel runs, there are no dedicated accounts/environments); timestamp-based unique names reduce collisions for now, but are not enough for long-term stability.
 - Setup and teardown for several flows are still UI-driven, which increases runtime and flakiness risk.
 - Chart checks rely on widget metadata (title, legend, canvas drawing). They do not do full visual/pixel comparison.
 - API helpers use OrangeHRM’s session-based /api/v2 endpoints; that contract may change and is not a guaranteed public API.
-# Suggestions for improvement
+### Suggestions for improvement
 - Extend API usage beyond the subunit chart flow so employee, user, and vacancy prerequisites are created and cleaned up via API, while UI stays focused on assertions.
 - Move runs to a dedicated OrangeHRM environment with a dedicated automation account.
 - Add workflow_dispatch pipelines that can run selected suites on demand.
