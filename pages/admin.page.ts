@@ -52,7 +52,6 @@ export class AdminPage {
     async SearchByUsername(username: string): Promise<void> {
         await this.search_username_field.fill(username);
         await this.search_button.click();
-        await this.page.waitForLoadState('networkidle');
     }
 
     async EditUser(username: string): Promise<void> {

@@ -6,16 +6,53 @@ import vacancySearch from '../resources/test-data/vacancy-search.json'
 import { ELEMENT_TIMEOUT, TEST_TIMEOUT } from '../resources/timeouts'
 
 let vacancyName: string | undefined;
+let jobTitle: string | undefined;
 let vacancyCreated = false;
+let dashboardPage: DashboardPage;
+let recruitmentPage: RecruitmentPage;
+
+test.beforeEach(async ({ page }) => {
+    test.setTimeout(TEST_TIMEOUT);
+
+    dashboardPage = new DashboardPage(page);
+    recruitmentPage = new RecruitmentPage(page);
+    vacancyName = `${vacancySearch.vacancyPrefix}_${Date.now()}`;
+    vacancyCreated = false;
+
+    await page.goto(env.url);
+    await dashboardPage.OpenMenuItem('Recruitment');
+    await recruitmentPage.OpenTabItem('Vacancies');
+    await expect(recruitmentPage.header_txt).toBeVisible();
+
+    await recruitmentPage.PressAddVacancy();
+    await recruitmentPage.EnterVacancyName(vacancyName);
+    jobTitle = await recruitmentPage.SelectFirstAvailableJobTitle();
+    await recruitmentPage.EnterHiringManager(vacancySearch.hiringManagerHint);
+    await recruitmentPage.PressSave();
+    await expect(page.getByRole('heading', { name: 'Edit Vacancy' })).toBeVisible({ timeout: ELEMENT_TIMEOUT });
+    vacancyCreated = true;
+});
+
+test('search vacancies by filters', async () => {
+    await recruitmentPage.OpenTabItem('Vacancies');
+    await expect(recruitmentPage.header_txt).toBeVisible();
+
+    await recruitmentPage.SelectVacancy(vacancyName!);
+    await recruitmentPage.SelectStatus(vacancySearch.status);
+    await recruitmentPage.PressSearch();
+
+    await expect(recruitmentPage.records_found_txt).toContainText('Record');
+    const resultRows = recruitmentPage.vacancyRow(vacancyName!);
+    await expect(resultRows).toHaveCount(1);
+    await expect(resultRows.first()).toContainText(vacancyName!);
+    await expect(resultRows.first()).toContainText(jobTitle!);
+    await expect(resultRows.first()).toContainText(vacancySearch.status);
+});
 
 test.afterEach(async ({ page }) => {
     if (!vacancyCreated || !vacancyName) {
         return;
     }
-
-    const dashboardPage = new DashboardPage(page);
-    const recruitmentPage = new RecruitmentPage(page);
-
     await page.goto(env.url);
     await dashboardPage.OpenMenuItem('Recruitment');
     await recruitmentPage.OpenTabItem('Vacancies');
@@ -29,40 +66,5 @@ test.afterEach(async ({ page }) => {
 
     vacancyCreated = false;
     vacancyName = undefined;
-});
-
-test('search vacancies by filters', async ({ page }) => {
-    test.setTimeout(TEST_TIMEOUT);
-
-    const dashboardPage = new DashboardPage(page);
-    const recruitmentPage = new RecruitmentPage(page);
-    vacancyName = `${vacancySearch.vacancyPrefix}_${Date.now()}`;
-    vacancyCreated = false;
-
-    await page.goto(env.url);
-    await dashboardPage.OpenMenuItem('Recruitment');
-    await recruitmentPage.OpenTabItem('Vacancies');
-    await expect(recruitmentPage.header_txt).toBeVisible();
-
-    await recruitmentPage.PressAddVacancy();
-    await recruitmentPage.EnterVacancyName(vacancyName);
-    const jobTitle = await recruitmentPage.SelectFirstAvailableJobTitle();
-    await recruitmentPage.EnterHiringManager(vacancySearch.hiringManagerHint);
-    await recruitmentPage.PressSave();
-    await expect(page.getByRole('heading', { name: 'Edit Vacancy' })).toBeVisible({ timeout: ELEMENT_TIMEOUT });
-    vacancyCreated = true;
-
-    await recruitmentPage.OpenTabItem('Vacancies');
-    await expect(recruitmentPage.header_txt).toBeVisible();
-
-    await recruitmentPage.SelectVacancy(vacancyName);
-    await recruitmentPage.SelectStatus(vacancySearch.status);
-    await recruitmentPage.PressSearch();
-
-    await expect(recruitmentPage.records_found_txt).toContainText('Record');
-    const resultRows = recruitmentPage.vacancyRow(vacancyName);
-    await expect(resultRows).toHaveCount(1);
-    await expect(resultRows.first()).toContainText(vacancyName);
-    await expect(resultRows.first()).toContainText(jobTitle);
-    await expect(resultRows.first()).toContainText(vacancySearch.status);
+    jobTitle = undefined;
 });

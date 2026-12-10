@@ -8,29 +8,44 @@ import env from '../resources/env.json'
 import userInfo from '../resources/test-data/user-info.json'
 import { TEST_TIMEOUT } from '../resources/timeouts'
 
-test('add, edit and delete user', async ({ page }) => {
+let addUserPage: AddUserPage;
+let adminPage: AdminPage;
+let pimPage: PIMPage;
+let addEmployeePage: AddEmployeePage;
+
+let firstName: string | undefined;
+let employeeListName: string | undefined;
+let employeeCreated = false;
+let dashboardPage: DashboardPage;
+
+test.beforeEach(async ({ page }) => {
     test.setTimeout(TEST_TIMEOUT);
 
-    const dashboardPage = new DashboardPage(page);
-    const adminPage = new AdminPage(page);
-    const addUserPage = new AddUserPage(page);
-    const pimPage = new PIMPage(page);
-    const addEmployeePage = new AddEmployeePage(page);
+    dashboardPage = new DashboardPage(page);
+    pimPage = new PIMPage(page);
+    addEmployeePage = new AddEmployeePage(page);
+    adminPage = new AdminPage(page);
+    addUserPage = new AddUserPage(page);
 
     const suffix = Date.now();
-    const username = `${userInfo.username}${suffix}`;
-    const firstName = `${userInfo.firstName}${suffix}`;
-    const employeeListName = `${firstName} ${userInfo.lastName}`;
+    firstName = `${userInfo.firstName}${suffix}`;
+    employeeListName = `${firstName} ${userInfo.lastName}`;
+    employeeCreated = false;
 
     await page.goto(env.url);
-
     await dashboardPage.OpenMenuItem('PIM');
     await pimPage.PressAddEmployee();
     await addEmployeePage.EnterFirstName(firstName);
     await addEmployeePage.EnterMiddleName(userInfo.middleName);
     await addEmployeePage.EnterLastName(userInfo.lastName);
+    await addEmployeePage.EnterEmployeeId(String(suffix));
     await addEmployeePage.PressSaveButton();
     await expect(pimPage.toast).toContainText('Successfully Saved');
+    employeeCreated = true;
+});
+
+test('add, edit and delete user', async ({ page }) => {
+    const username = `${userInfo.username}${Date.now()}`;
 
     await dashboardPage.OpenMenuItem('Admin');
     await adminPage.OpenTabItem('User Management');
@@ -39,7 +54,7 @@ test('add, edit and delete user', async ({ page }) => {
     await adminPage.PressAddUserButton();
 
     await addUserPage.SelectUserRole(userInfo.initialRole);
-    await addUserPage.EnterEmployeeName(firstName);
+    await addUserPage.EnterEmployeeName(firstName!);
     await addUserPage.SelectStatus(userInfo.initialStatus);
     await addUserPage.EnterUsername(username);
     await addUserPage.EnterPassword(userInfo.password);
@@ -52,7 +67,7 @@ test('add, edit and delete user', async ({ page }) => {
     const createdRow = adminPage.userRow(username);
     await expect(createdRow).toBeVisible();
     await expect(createdRow).toContainText(userInfo.initialRole);
-    await expect(createdRow).toContainText(employeeListName);
+    await expect(createdRow).toContainText(employeeListName!);
     await expect(createdRow).toContainText(userInfo.initialStatus);
 
     await adminPage.EditUser(username);
@@ -70,4 +85,21 @@ test('add, edit and delete user', async ({ page }) => {
 
     await adminPage.SearchByUsername(username);
     await expect(adminPage.userRow(username)).toHaveCount(0);
+});
+
+test.afterEach(async ({ page }) => {
+    if (!employeeCreated || !firstName) {
+        return;
+    }
+    await page.goto(env.url);
+    await dashboardPage.OpenMenuItem('PIM');
+    await pimPage.OpenTabItem('Employee List');
+    await pimPage.SearchByEmployeeName(firstName);
+    await pimPage.DeleteEmployee(firstName);
+    await expect(pimPage.toast).toContainText('Successfully Deleted');
+    await expect(pimPage.employeeRow(firstName)).toHaveCount(0);
+
+    employeeCreated = false;
+    firstName = undefined;
+    employeeListName = undefined;
 });
