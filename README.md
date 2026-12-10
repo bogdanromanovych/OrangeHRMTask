@@ -119,3 +119,4 @@ OrangeHRMTask/
 - Create a separate environment for testing and additional account for testing so test will be more stable and less affected by other tests that could be run at the same time
 - Look into issue with 'path' and 'fs' showing error inside the project while working normally
 - Add additional pipelines that could be manually launched with options to change features that would be tests in said run
+- Add GitHub pages integration into the pipeline so report is upload there and u could have a more visual and usefull history for the test runs
