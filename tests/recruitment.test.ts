@@ -33,12 +33,11 @@ test.beforeEach(async ({ page }) => {
     vacancyCreated = true;
 });
 
-test('search vacancies by filters', async () => {
+test('search vacancies by job title', async () => {
     await recruitmentPage.OpenTabItem('Vacancies');
     await expect(recruitmentPage.header_txt).toBeVisible();
 
-    await recruitmentPage.SelectVacancy(vacancyName!);
-    await recruitmentPage.SelectStatus(vacancySearch.status);
+    await recruitmentPage.SelectJobTitle(jobTitle!);
     await recruitmentPage.PressSearch();
 
     await expect(recruitmentPage.records_found_txt).toContainText('Record');
@@ -46,6 +45,32 @@ test('search vacancies by filters', async () => {
     await expect(resultRows).toHaveCount(1);
     await expect(resultRows.first()).toContainText(vacancyName!);
     await expect(resultRows.first()).toContainText(jobTitle!);
+});
+
+test('search vacancies by vacancy name', async () => {
+    await recruitmentPage.OpenTabItem('Vacancies');
+    await expect(recruitmentPage.header_txt).toBeVisible();
+
+    await recruitmentPage.SelectVacancy(vacancyName!);
+    await recruitmentPage.PressSearch();
+
+    await expect(recruitmentPage.records_found_txt).toContainText('Record');
+    const resultRows = recruitmentPage.vacancyRow(vacancyName!);
+    await expect(resultRows).toHaveCount(1);
+    await expect(resultRows.first()).toContainText(vacancyName!);
+});
+
+test('search vacancies by status', async () => {
+    await recruitmentPage.OpenTabItem('Vacancies');
+    await expect(recruitmentPage.header_txt).toBeVisible();
+
+    await recruitmentPage.SelectStatus(vacancySearch.status);
+    await recruitmentPage.PressSearch();
+
+    await expect(recruitmentPage.records_found_txt).toContainText('Record');
+    const resultRows = recruitmentPage.vacancyRow(vacancyName!);
+    await expect(resultRows).toHaveCount(1);
+    await expect(resultRows.first()).toContainText(vacancyName!);
     await expect(resultRows.first()).toContainText(vacancySearch.status);
 });
 
